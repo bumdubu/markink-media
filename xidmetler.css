@@ -1418,3 +1418,14 @@ html[data-theme=dark] .ab-team{background:#FFE988;color:#10372F}
 .xs button.xs-snd:hover{background:var(--vy);color:#12382E;transform:translateY(-2px)}
 .xs button.xs-snd[aria-pressed=true]{background:var(--vy);color:#12382E}
 .xs button.xs-snd:focus-visible{outline:3px solid var(--orange);outline-offset:3px}
+/* loqo: başlıq solda (40%), Fira animasiyası sağda (60%) */
+.xd-split--60{grid-template-columns:minmax(0,4fr) minmax(0,6fr);gap:clamp(16px,3vw,56px);min-height:calc(100svh - var(--navh) - 40px)}
+.xd-split--60 .xd-h1{font-size:clamp(56px,8.4vw,170px)!important;line-height:.86}
+.xd-split--60 .xd-split-t{align-self:center}
+.xd-split--60 .xd-split-t .xd-back{margin-bottom:clamp(20px,3vw,48px)}
+.xd-split--60 .xd-split-stage{width:100%;margin:0!important;aspect-ratio:16/10;border-radius:clamp(18px,2vw,32px);overflow:hidden}
+.xd-split--60 .xd-split-stage .xs-anim{width:100%;height:100%;object-fit:contain}
+.xd-belts-after{margin-top:clamp(40px,6vw,100px)}
+@media (max-width:860px){.xd-split--60{grid-template-columns:1fr;min-height:0}.xd-split--60 .xd-h1{font-size:clamp(56px,17vw,110px)!important}}
+.xd-split--60 .xd-h1{font-size:clamp(56px,10vw,190px)!important}
+@media (max-width:860px){.xd-split--60 .xd-h1{font-size:clamp(56px,17vw,110px)!important}}
