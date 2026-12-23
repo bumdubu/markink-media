@@ -1413,3 +1413,8 @@ html[data-theme=dark] .ab-team{background:#FFE988;color:#10372F}
 @media (max-width:860px){.ab-hloop{top:auto;bottom:-10%;width:46vw}}
 .ab-sec--b{padding-bottom:calc(clamp(240px,24vw,400px) + 40vh)}
 .ab-sec--b{padding-bottom:clamp(240px,24vw,400px)}
+/* səs düyməsi (art direksiya konserti) */
+.xs button.xs-snd{position:absolute;right:clamp(14px,2vw,28px);bottom:clamp(14px,2vw,28px);z-index:3;padding:.7em 1.2em;border-radius:999px;background:#12382E;color:#FFFAE1;font-weight:700;font-size:clamp(12px,1vw,15px);box-shadow:0 8px 20px rgba(18,56,46,.2);transition:background .25s,color .25s,transform .3s}
+.xs button.xs-snd:hover{background:var(--vy);color:#12382E;transform:translateY(-2px)}
+.xs button.xs-snd[aria-pressed=true]{background:var(--vy);color:#12382E}
+.xs button.xs-snd:focus-visible{outline:3px solid var(--orange);outline-offset:3px}
