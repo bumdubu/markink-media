@@ -1412,3 +1412,4 @@ html[data-theme=dark] .ab-fill{background:#FFE988}
 html[data-theme=dark] .ab-team{background:#FFE988;color:#10372F}
 @media (max-width:860px){.ab-hloop{top:auto;bottom:-10%;width:46vw}}
 .ab-sec--b{padding-bottom:calc(clamp(240px,24vw,400px) + 40vh)}
+.ab-sec--b{padding-bottom:clamp(240px,24vw,400px)}

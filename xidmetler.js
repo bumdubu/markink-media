@@ -893,7 +893,7 @@
     var flow = $('.ab-flow', root), rib = $('.ab-rib-p', root), svg = $('.ab-rib', root), fill = $('.ab-fill', root);
     /* Lent bölmələrin real yerlərinə görə qurulur: başlıq illüstrasiyasının arxasından çıxır,
        illüstrasiyaların arxası ilə ilan kimi enir, sonda ilgək vurur, ucundan dairə böyüyüb ekranı tutur. */
-    var L = 0, samples = [], endPt = null, cur = 0;
+    var L = 0, samples = [], endPt = null, cur = 0, fillS0 = 0;
     function box(el) { var f = flow.getBoundingClientRect(), r = el.getBoundingClientRect(); return { x: r.left - f.left, y: r.top - f.top, w: r.width, h: r.height, cx: r.left - f.left + r.width / 2, cy: r.top - f.top + r.height / 2, b: r.bottom - f.top }; }
     function cr(P) { /* Catmull-Rom -> Bezier */
       var d = 'M' + P[0][0].toFixed(1) + ' ' + P[0][1].toFixed(1);
@@ -908,8 +908,12 @@
       var W = flow.clientWidth, H = flow.scrollHeight, vh = window.innerHeight;
       svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
       var A0 = box($('.ab-hero-art', root)), A1 = box($('.ab-sec--a .ab-art', root)), A2 = box($('.ab-sec--b .ab-art', root)), T2 = box($('.ab-sec--b .ab-txt', root));
-      var mob = W < 861, R = Math.max(80, Math.min(210, W * 0.13));
-      var ly = Math.max(T2.b, A2.b) + R * 1.1, lx = mob ? W * 0.5 : W * 0.3;
+      var mob = W < 861, sw = parseFloat(getComputedStyle(rib).strokeWidth) || 100;
+      var R = Math.max(sw * 1.25, Math.min(W * 0.17, 260));
+      /* ilgək üçün yer: ilgək + doldurma keçidi bir ekran boyu */
+      var secB = $('.ab-sec--b', root), need = Math.round(R * 2.0 + vh * 0.62);
+      if (secB && Math.abs(parseFloat(secB.style.paddingBottom || 0) - need) > 2) { secB.style.paddingBottom = need + 'px'; H = flow.scrollHeight; svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H); A2 = box($('.ab-sec--b .ab-art', root)); T2 = box($('.ab-sec--b .ab-txt', root)); }
+      var lx = mob ? W * 0.42 : W * 0.3, ly = (mob ? Math.max(T2.b, A2.b) + R * 1.1 : Math.max(A2.b, T2.b - R * 0.4) + R * 0.5);
       var P = [
         [A0.cx, A0.cy],
         [Math.min(W * 0.9, A0.cx + W * 0.22), A0.b + vh * 0.06],
@@ -918,21 +922,23 @@
         [W * (mob ? 0.8 : 0.62), A1.b + vh * 0.08],
         [W * (mob ? 0.2 : 0.93), A2.y - vh * 0.05],
         [A2.cx, A2.cy],
-        [lx + R * 1.6, ly - R * 0.6],
-        [lx + R, ly + R * 0.2], [lx, ly + R], [lx - R, ly], [lx, ly - R], [lx + R * 0.8, ly + R * 0.3],
-        [lx + R * 0.2, ly + R * 1.9]
+        [lx + R * 2.2, ly - R * 1.3]
       ];
+      /* hamar ilgək: yuxarıdan girib saat əqrəbinin əksinə tam dövrə vurur */
+      for (var k = 0; k <= 10; k++) { var ang = (-60 - k * 36) * Math.PI / 180; P.push([lx + R * Math.cos(ang), ly + R * Math.sin(ang)]); }
+      P.push([lx + R * 1.5, ly + R * 1.25]);
+      P.push([lx + R * 1.2, ly + R * 2.1]);
       rib.setAttribute('d', cr(P));
       L = rib.getTotalLength(); samples = [];
       var m = -1e9, N = 600;
       for (var i = 0; i <= N; i++) { var l = L * i / N, pt = rib.getPointAtLength(l); m = Math.max(m, pt.y); samples.push([l, m]); }
       endPt = P[P.length - 1];
       rib.style.strokeDasharray = L + ' ' + (L + 10);
-      if (fill) { var r = Math.hypot(window.innerWidth, vh) * 1.05; fill.style.left = endPt[0] + 'px'; fill.style.top = endPt[1] + 'px'; fill.style.width = fill.style.height = (2 * r) + 'px'; }
+      if (fill) { var r = Math.hypot(window.innerWidth, vh) * 1.05; fillS0 = (sw / 2) / r; fill.style.left = endPt[0] + 'px'; fill.style.top = endPt[1] + 'px'; fill.style.width = fill.style.height = (2 * r) + 'px'; }
       tick(true);
     }
     function target() {
-      var f = flow.getBoundingClientRect(), ty = window.innerHeight * 0.82 - f.top;
+      var f = flow.getBoundingClientRect(), ty = window.innerHeight * 0.94 - f.top;
       var lo = 0, hi = samples.length - 1, ans = 0;
       while (lo <= hi) { var mid = (lo + hi) >> 1; if (samples[mid][1] <= ty) { ans = samples[mid][0]; lo = mid + 1; } else hi = mid - 1; }
       return Math.max(L * 0.04, ans);
@@ -941,13 +947,16 @@
     function tick(snap) {
       if (!L) return;
       var t = reduce ? L : target();
-      cur = snap ? t : cur + (t - cur) * 0.18;
+      cur = snap ? t : cur + (t - cur) * 0.32;
       rib.style.strokeDashoffset = (L - cur).toFixed(1);
       if (fill && endPt) {
+        /* lentin ucu şişib böyüyür: lentin qalınlığından başlayır, ekranı yavaş-yavaş tutur */
         var f = flow.getBoundingClientRect(), ey = f.top + endPt[1], vh = window.innerHeight;
-        var p = reduce ? 1 : Math.min(1, Math.max(0, (vh * 0.98 - ey) / (vh * 0.5)));
-        p = cur >= L - 2 ? p : 0;
-        fill.style.transform = 'translate(-50%,-50%) scale(' + (p * p * (3 - 2 * p)).toFixed(4) + ')';
+        var p = reduce ? 1 : Math.min(1, Math.max(0, (vh * 0.97 - ey) / (vh * 0.75)));
+        if (cur < L - 2 && !reduce) p = 0;
+        var e = p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
+        var s0 = fillS0 || 0.02, sc = p <= 0 ? 0 : s0 + (1 - s0) * e;
+        fill.style.transform = 'translate(-50%,-50%) scale(' + sc.toFixed(4) + ')';
       }
       if (!snap && Math.abs(t - cur) > 0.5) raf = requestAnimationFrame(function () { tick(false); }); else raf = 0;
     }
