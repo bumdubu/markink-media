@@ -1366,3 +1366,8 @@ a.ab-cap{background:color-mix(in srgb,var(--lime) 60%,transparent)}
 .ab-cap:hover{transform:none;translate:0 -4px;rotate:-2deg}
 .ab-p{transition:none}
 @media (max-width:860px){.ab-hp--1{top:-34%;right:2%}.ab-hp--2{bottom:-38%;left:4%}.ab-hero-g{margin-top:56px}}
+/* Blogger teması ilə uyğunluq */
+.pg-hero:has(+ .p-body > .xs),.pg-hero:has(+ .p-body--xs){display:none!important}
+.p-body:has(> .xs),.p-body--xs{max-width:none!important;margin:0!important;padding:0!important;font-size:inherit;line-height:normal}
+.p-body .xs img{border-radius:0;margin:0}
+body:has(.xs){overflow-x:clip!important;overflow-y:visible!important}

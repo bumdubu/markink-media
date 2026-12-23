@@ -935,6 +935,10 @@
   function init(root) {
     if (root.getAttribute('data-xs-init')) return;
     root.setAttribute('data-xs-init', '1');
+    /* Blogger teması: səhifə başlığını və .p-body məhdudiyyətlərini bu səhifələrdə söndür */
+    var pb = root.parentElement;
+    if (pb && pb.classList.contains('p-body')) { pb.classList.remove('p-body'); pb.classList.add('p-body--xs'); }
+    if (pb && pb.previousElementSibling && pb.previousElementSibling.classList.contains('pg-hero')) pb.previousElementSibling.style.display = 'none';
     if (window.gsap && window.ScrollTrigger) gsap.registerPlugin(ScrollTrigger);
     var media = window.MI_SERVICES_MEDIA || root.getAttribute('data-media') || '';
     initImages(root); initVids(root); initNavBlur();
