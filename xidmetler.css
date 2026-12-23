@@ -1395,3 +1395,20 @@ html[data-theme=dark] .ab-flood-c{background:#73EBC2}
  .ab-cap,.ab-p-ph img{transition:none!important}
 }
 @media (max-width:560px){.ab-p-ph{aspect-ratio:4/3}.ab-team .xs-h{font-size:clamp(40px,12vw,60px)}}
+
+/* Haqqımızda v3: referansa uyğun lent (JS bölmələrə görə çəkir) */
+.ab-flow{overflow:clip}
+.ab-rib{position:absolute;left:0;top:0;width:100%;height:100%;z-index:0;overflow:visible;pointer-events:none}
+.ab-rib-p{fill:none;stroke:var(--vy);stroke-width:clamp(56px,7.6vw,140px);stroke-linecap:round;stroke-linejoin:round;vector-effect:none}
+.ab-fill{position:absolute;z-index:0;left:0;top:0;width:10px;height:10px;border-radius:50%;background:var(--vy);transform:translate(-50%,-50%) scale(0);pointer-events:none;will-change:transform}
+html[data-theme=dark] .ab-fill{background:#FFE988}
+.ab-hero>*:not(.ab-hloop),.ab-sec>*{position:relative;z-index:1}
+.ab-hero{overflow:visible}
+.ab-hloop{position:absolute;z-index:0;right:calc(-1 * clamp(40px,6vw,120px));top:calc(var(--navh) + clamp(40px,6vw,100px));width:clamp(220px,30vw,520px);height:auto;pointer-events:none}
+.ab-hloop path{fill:none;stroke:var(--vy);stroke-width:46;stroke-linecap:round}
+.ab-txt{background:none;backdrop-filter:none;-webkit-backdrop-filter:none;padding:0}
+.ab-sec--b{padding-bottom:clamp(220px,22vw,360px)}
+.ab-team{margin-top:0;background:var(--vy);border-radius:0}
+html[data-theme=dark] .ab-team{background:#FFE988;color:#10372F}
+@media (max-width:860px){.ab-hloop{top:auto;bottom:-10%;width:46vw}}
+.ab-sec--b{padding-bottom:calc(clamp(240px,24vw,400px) + 40vh)}

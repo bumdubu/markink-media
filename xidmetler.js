@@ -889,18 +889,76 @@
 
   /* Haqqımızda: lent, başlıq, qaydalar, qalereya, bacarıqlar */
   function initAbout(root) {
-    if (!root.classList.contains('xa') || !G() || reduce) return;
-    var flow = $('.ab-flow', root), rib = $('.ab-rib-p', root);
-    if (rib && !reduce) {
-      /* lent ekranın ortasındakı nöqtəni izləyir: yuxarıdan aşağı açılır, geri qayıdanda yığılır */
-      gsap.set(rib, { strokeDasharray: 1, strokeDashoffset: 0.97 });
-      gsap.to(rib, { strokeDashoffset: 0, ease: 'none', scrollTrigger: { trigger: flow, start: 'top top', end: 'bottom bottom', scrub: 0.6 } });
+    if (!root.classList.contains('xa')) return;
+    var flow = $('.ab-flow', root), rib = $('.ab-rib-p', root), svg = $('.ab-rib', root), fill = $('.ab-fill', root);
+    /* Lent bölmələrin real yerlərinə görə qurulur: başlıq illüstrasiyasının arxasından çıxır,
+       illüstrasiyaların arxası ilə ilan kimi enir, sonda ilgək vurur, ucundan dairə böyüyüb ekranı tutur. */
+    var L = 0, samples = [], endPt = null, cur = 0;
+    function box(el) { var f = flow.getBoundingClientRect(), r = el.getBoundingClientRect(); return { x: r.left - f.left, y: r.top - f.top, w: r.width, h: r.height, cx: r.left - f.left + r.width / 2, cy: r.top - f.top + r.height / 2, b: r.bottom - f.top }; }
+    function cr(P) { /* Catmull-Rom -> Bezier */
+      var d = 'M' + P[0][0].toFixed(1) + ' ' + P[0][1].toFixed(1);
+      for (var i = 0; i < P.length - 1; i++) {
+        var p0 = P[i - 1] || P[i], p1 = P[i], p2 = P[i + 1], p3 = P[i + 2] || p2;
+        d += ' C' + (p1[0] + (p2[0] - p0[0]) / 6).toFixed(1) + ' ' + (p1[1] + (p2[1] - p0[1]) / 6).toFixed(1) + ' ' + (p2[0] - (p3[0] - p1[0]) / 6).toFixed(1) + ' ' + (p2[1] - (p3[1] - p1[1]) / 6).toFixed(1) + ' ' + p2[0].toFixed(1) + ' ' + p2[1].toFixed(1);
+      }
+      return d;
     }
-    var fc = $('.ab-flood-c', root), fz = $('.ab-floodz', root);
-    if (fc && fz && !reduce) {
-      /* lentin ucu böyüyüb ekranı tutur, komanda bölməsi onun üstünə gəlir */
-      gsap.fromTo(fc, { scale: 0 }, { scale: 1, ease: 'power2.in', scrollTrigger: { trigger: fz, start: 'top bottom', end: 'top top', scrub: 0.5 } });
+    function build() {
+      if (!rib) return;
+      var W = flow.clientWidth, H = flow.scrollHeight, vh = window.innerHeight;
+      svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+      var A0 = box($('.ab-hero-art', root)), A1 = box($('.ab-sec--a .ab-art', root)), A2 = box($('.ab-sec--b .ab-art', root)), T2 = box($('.ab-sec--b .ab-txt', root));
+      var mob = W < 861, R = Math.max(80, Math.min(210, W * 0.13));
+      var ly = Math.max(T2.b, A2.b) + R * 1.1, lx = mob ? W * 0.5 : W * 0.3;
+      var P = [
+        [A0.cx, A0.cy],
+        [Math.min(W * 0.9, A0.cx + W * 0.22), A0.b + vh * 0.06],
+        [W * (mob ? 0.15 : 0.1), A1.y - vh * 0.06],
+        [A1.cx, A1.cy],
+        [W * (mob ? 0.8 : 0.62), A1.b + vh * 0.08],
+        [W * (mob ? 0.2 : 0.93), A2.y - vh * 0.05],
+        [A2.cx, A2.cy],
+        [lx + R * 1.6, ly - R * 0.6],
+        [lx + R, ly + R * 0.2], [lx, ly + R], [lx - R, ly], [lx, ly - R], [lx + R * 0.8, ly + R * 0.3],
+        [lx + R * 0.2, ly + R * 1.9]
+      ];
+      rib.setAttribute('d', cr(P));
+      L = rib.getTotalLength(); samples = [];
+      var m = -1e9, N = 600;
+      for (var i = 0; i <= N; i++) { var l = L * i / N, pt = rib.getPointAtLength(l); m = Math.max(m, pt.y); samples.push([l, m]); }
+      endPt = P[P.length - 1];
+      rib.style.strokeDasharray = L + ' ' + (L + 10);
+      if (fill) { var r = Math.hypot(window.innerWidth, vh) * 1.05; fill.style.left = endPt[0] + 'px'; fill.style.top = endPt[1] + 'px'; fill.style.width = fill.style.height = (2 * r) + 'px'; }
+      tick(true);
     }
+    function target() {
+      var f = flow.getBoundingClientRect(), ty = window.innerHeight * 0.82 - f.top;
+      var lo = 0, hi = samples.length - 1, ans = 0;
+      while (lo <= hi) { var mid = (lo + hi) >> 1; if (samples[mid][1] <= ty) { ans = samples[mid][0]; lo = mid + 1; } else hi = mid - 1; }
+      return Math.max(L * 0.04, ans);
+    }
+    var raf = 0;
+    function tick(snap) {
+      if (!L) return;
+      var t = reduce ? L : target();
+      cur = snap ? t : cur + (t - cur) * 0.18;
+      rib.style.strokeDashoffset = (L - cur).toFixed(1);
+      if (fill && endPt) {
+        var f = flow.getBoundingClientRect(), ey = f.top + endPt[1], vh = window.innerHeight;
+        var p = reduce ? 1 : Math.min(1, Math.max(0, (vh * 0.98 - ey) / (vh * 0.5)));
+        p = cur >= L - 2 ? p : 0;
+        fill.style.transform = 'translate(-50%,-50%) scale(' + (p * p * (3 - 2 * p)).toFixed(4) + ')';
+      }
+      if (!snap && Math.abs(t - cur) > 0.5) raf = requestAnimationFrame(function () { tick(false); }); else raf = 0;
+    }
+    if (rib && flow) {
+      build();
+      window.addEventListener('scroll', function () { if (!raf) raf = requestAnimationFrame(function () { tick(false); }); }, { passive: true });
+      var rt; window.addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(build, 150); });
+      $$('img', flow).forEach(function (im) { if (!im.complete) im.addEventListener('load', function () { clearTimeout(rt); rt = setTimeout(build, 150); }, { once: true }); });
+      if (window.ScrollTrigger) ScrollTrigger.addEventListener('refresh', function () { clearTimeout(rt); rt = setTimeout(build, 60); });
+    }
+    if (!G() || reduce) return;
     var h1 = $('.ab-h1', root);
     if (h1) {
       var cs = []; $$('.xs-line > span', h1).forEach(function (sp) { cs = cs.concat(chars(sp, true)); });
