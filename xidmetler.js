@@ -889,11 +889,17 @@
 
   /* Haqqımızda: lent, başlıq, qaydalar, qalereya, bacarıqlar */
   function initAbout(root) {
-    if (!root.classList.contains('xa') || !G()) return;
+    if (!root.classList.contains('xa') || !G() || reduce) return;
     var flow = $('.ab-flow', root), rib = $('.ab-rib-p', root);
-    if (rib) {
-      gsap.set(rib, { strokeDasharray: 1, strokeDashoffset: 1 });
-      gsap.to(rib, { strokeDashoffset: 0, ease: 'none', scrollTrigger: { trigger: flow, start: 'top 85%', end: 'bottom 70%', scrub: 0.8 } });
+    if (rib && !reduce) {
+      /* lent ekranın ortasındakı nöqtəni izləyir: yuxarıdan aşağı açılır, geri qayıdanda yığılır */
+      gsap.set(rib, { strokeDasharray: 1, strokeDashoffset: 0.97 });
+      gsap.to(rib, { strokeDashoffset: 0, ease: 'none', scrollTrigger: { trigger: flow, start: 'top top', end: 'bottom bottom', scrub: 0.6 } });
+    }
+    var fc = $('.ab-flood-c', root), fz = $('.ab-floodz', root);
+    if (fc && fz && !reduce) {
+      /* lentin ucu böyüyüb ekranı tutur, komanda bölməsi onun üstünə gəlir */
+      gsap.fromTo(fc, { scale: 0 }, { scale: 1, ease: 'power2.in', scrollTrigger: { trigger: fz, start: 'top bottom', end: 'top top', scrub: 0.5 } });
     }
     var h1 = $('.ab-h1', root);
     if (h1) {
@@ -910,7 +916,7 @@
       gsap.from(t.children, { y: 50, autoAlpha: 0, duration: 0.9, ease: 'power3.out', stagger: 0.1, scrollTrigger: { trigger: t, start: 'top 80%', once: true } });
     });
     var ps = $$('.ab-p', root);
-    if (ps.length) gsap.from(ps, { y: 140, rotation: function (k) { return [-8, 6, -4][k % 3]; }, autoAlpha: 0, duration: 1.1, ease: 'back.out(1.3)', stagger: 0.14, scrollTrigger: { trigger: $('.ab-ps', root), start: 'top 85%', once: true } });
+    if (ps.length && !reduce) gsap.from(ps, { y: 140, rotation: function (k) { return [-8, 6, -4, 5][k % 4]; }, autoAlpha: 0, duration: 1.1, ease: 'back.out(1.3)', stagger: 0.14, scrollTrigger: { trigger: $('.ab-ps', root), start: 'top 85%', once: true } });
     $$('.ab-gal-row', root).forEach(function (r) {
       var tr = $('.ab-gal-track', r), d = +r.getAttribute('data-dir');
       gsap.fromTo(tr, { xPercent: d < 0 ? 0 : -25 }, { xPercent: d < 0 ? -25 : 0, ease: 'none', scrollTrigger: { trigger: r, start: 'top bottom', end: 'bottom top', scrub: 0.6 } });
